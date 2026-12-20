@@ -94,15 +94,29 @@ export async function sentryKur(): Promise<void> {
     tracesSampleRate: 0,
 
     /*
-     * ⚠️ VARSAYILAN PII KAPALI. Açık olsaydı SDK istek IP'sini ve çerezleri
-     * kendiliğinden ekler; ikisi de kişisel veri ve #321'in "asgari veri"
-     * kararına aykırı.
+     * ⚠️ SDK'NIN KENDİ VERİ TOPLAMASI KAPALI. Sentry 11 `sendDefaultPii`
+     * bayrağını kaldırdı ve varsayılanı TERSİNE çevirdi: burada yazılmayan her
+     * alan AÇIK sayılıyor (çerez, başlık, gövde, sorgu parametresi, veritabanı
+     * verisi, yığındaki yerel değişkenler). Bunlar kişisel veri taşıyabilir ve
+     * #321'in "asgari veri" kararına aykırı, bu yüzden hepsi tek tek kapatılıyor.
      */
-    sendDefaultPii: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
 
     beforeSend(olay) {
       /*
-       * ⚠️ İKİNCİ KAPI — `sendDefaultPii: false`'a GÜVENMİYORUZ. O bayrak
+       * ⚠️ İKİNCİ KAPI — `dataCollection`'a GÜVENMİYORUZ. O ayar
        * SDK'nın kendi eklediklerini kapatıyor; bizim ya da bir bağımlılığın
        * olaya iliştirdiği gövde/başlık için bir şey söylemiyor. Ayıklama
        * BURADA, gönderimden hemen önce.

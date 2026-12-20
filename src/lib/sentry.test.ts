@@ -89,12 +89,24 @@ describe("gizlilik ayarları", () => {
   it("⚠️ varsayılan PII kapalı ve izleme örneklemesi sıfır", () => {
     const ayar = initMock.mock.calls[0][0];
 
-    expect(ayar.sendDefaultPii).toBe(false);
+    expect(ayar.dataCollection).toEqual({
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    });
     expect(ayar.tracesSampleRate).toBe(0);
   });
 
   /*
-   * ⚠️ `sendDefaultPii: false`'a GÜVENMİYORUZ: o bayrak yalnız SDK'nın
+   * ⚠️ `dataCollection`'a GÜVENMİYORUZ: o ayar yalnız SDK'nın
    * kendi eklediklerini kapatıyor, bizim ya da bir bağımlılığın olaya
    * iliştirdiği gövde/başlık için bir şey söylemiyor.
    */
