@@ -338,11 +338,13 @@ export const matchMentorsSchema = z.object({
 const takimRolEnum = z.enum(["frontend", "backend", "fullstack", "qa", "design"]);
 
 export const createTeamSchema = z.object({
+  // ⚠️ `.trim()` ÖNCE: sonradan kırpınca "     " `min(2)`'yi geçip BOŞ adlı
+  // takım oluşturuyordu (ölçüldü). `createProposalSchema`'daki dersin aynısı.
   name: z
     .string()
+    .trim()
     .min(2, "Takım adı en az 2 karakter olmalı")
-    .max(60, "Takım adı en fazla 60 karakter olabilir")
-    .transform((v) => v.trim()),
+    .max(60, "Takım adı en fazla 60 karakter olabilir"),
 });
 
 export const addTeamMemberSchema = z.object({
@@ -439,11 +441,14 @@ export const typingSignalSchema = z.object({
  * Gerekçe ZORUNLU ve boş olamaz: gerekçesiz revizyon öğrenciye aynı işi
  * tekrar yaptırır (#366'daki red gerekçesi deseni).
  */
+/** Revizyon gerekçesinin alt sınırı — form da aynı sabiti okur (tek kaynak). */
+export const REVIZYON_GEREKCE_EN_AZ = 10;
+
 export const revizyonIsteSchema = z.object({
   gerekce: z
     .string()
     .trim()
-    .min(10, "Gerekçe en az 10 karakter olmalı")
+    .min(REVIZYON_GEREKCE_EN_AZ, `Gerekçe en az ${REVIZYON_GEREKCE_EN_AZ} karakter olmalı`)
     .max(1000, "Gerekçe en fazla 1000 karakter olabilir"),
 });
 
